@@ -14,6 +14,44 @@ import os
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import asyncio
+import os
+import discord
+from discord.ext import commands
+from aiohttp import web # Importar web server
+
+# Configurar el servidor web
+async def handle_request(request):
+    return web.Response(text="Bot funcionando 24/7")
+
+app = web.Application()
+app.add_routes([web.get('/', handle_request)])
+
+# Función para correr el servidor web junto al bot
+async def run_web_server():
+    runner = web.AppRunner(app)
+    await runner.setup()
+    # Render usa el puerto de la variable de entorno PORT
+    site = web.TCPSite(runner, '0.0.0.0', int(os.environ.get('PORT', 3000)))
+    await site.start()
+
+# Tu clase de bot o cliente
+bot = commands.Bot(command_prefix='!', intents=discord.Intents.all())
+
+@bot.event
+async def on_ready():
+    print(f'Logueado como {bot.user}')
+
+# Iniciar todo
+import asyncio
+
+async def main():
+    await run_web_server() # Iniciar servidor web
+    await bot.start('TU_TOKEN_AQUI') # Iniciar bot
+
+# Ejecutar
+# NOTA: Asegúrate de pasar el token por variables de entorno en producción
+# Para este ejemplo lo pongo directo, pero usa os.environ.get('TOKEN')
+asyncio.run(main())
 
 # ==================== CARGAR VARIABLES DE ENTORNO ====================
 load_dotenv()
